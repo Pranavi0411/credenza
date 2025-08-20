@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credenza - AI + Blockchain Verification Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --primary-light: #fbbf24;
+            --primary-dark: #d97706;
+            --secondary: #10b981;
+            --accent: #6366f1;
+            --background: #fffbeb;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+        }
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+        .gradient-text::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 3px;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(245, 158, 11, 0.1);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.15);
+        }
+        .circle-element {
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sidebar {
+            transition: all 0.3s ease;
+            background: var(--card);
+            border-right: 1px solid rgba(245, 158, 11, 0.1);
+        }
+        .progress-bar {
+            animation: progress 2s ease-in-out;
+        }
+        @keyframes progress {
+            from { width: 0%; }
+            to { width: var(--progress); }
+        }
+        .blink {
+            animation: blink 1.5s infinite;
+        }
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        .auth-container {
+            background: rgba(255, 251, 235, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        .pagination .page-item.active .page-link {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        .pagination .page-link {
+            color: var(--primary);
+        }
+        .credenza-headline {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+        .credenza-headline::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 8px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 4px;
+        }
+        .credenza-headline::after {
+            content: 'AI + Blockchain Verification';
+            position: absolute;
+            bottom: -1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--primary-dark);
+            white-space: nowrap;
+        }
+        .icon-circle {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(251, 191, 36, 0.1) 100%);
+            border: 2px solid rgba(245, 158, 11, 0.2);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border-radius: 50px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px rgba(245, 158, 11, 0.3);
+        }
+        .coin-badge {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            color: white;
+            border-radius: 50px;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+        }
+        .verification-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .verified {
+            background-color: #ecfdf5;
+            color: #059669;
+        }
+        .pending {
+            background-color: #fef3c7;
+            color: #d97706;
+        }
+        .fraud {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="min-h-screen">
+    <!-- Authentication Modal -->
+    <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-black bg-opacity-20">
+        <div class="auth-container shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="relative">
+                <button id="close-auth-modal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+                <div class="p-8">
+                    <div class="text-center mb-8">
+                        <div class="icon-circle mx-auto mb-4">
+                            <i class="fas fa-shield-alt text-2xl text-amber-600"></i>
+                        </div>
+                        <h2 class="credenza-headline gradient-text">Credenza</h2>
+                    </div>
+                    <div class="flex border-b border-amber-200">
+                        <button id="login-tab" class="flex-1 py-2 font-medium text-center border-b-2 border-transparent hover:text-amber-600 focus:outline-none active">Login</button>
+                        <button id="register-tab" class="flex-1 py-2 font-medium text-center border-b-2 border-transparent hover:text-amber-600 focus:outline-none">Register</button>
+                    </div>
+                    <div id="login-form" class="mt-6 space-y-4">
+                        <div>
+                            <label for="login-email" class="block text-sm font-medium text-gray-700">Email</label>
+                            <input type="email" id="login-email" class="mt-1 block w-full rounded-full border-amber-200 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-3 border">
+                        </div>
+                        <div>
+                            <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                            <input type="password" id="login-password" class="mt-1 block w-full rounded-full border-amber-200 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-3 border">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500">
+                                <label for="remember-me" class="ml-2 block text-sm text-gray-700">Remember me</label>
+                            </div>
+                            <div class="text-sm">
+                                <a href="#" class="font-medium text-amber-600 hover:text-amber-500">Forgot password?</a>
+                            </div>
+                        </div>
+                        <button onclick="login()" class="w-full btn-primary mt-4">
+                            Sign in
+                        </button>
+                        <div class="relative mt-6">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-amber-200"></div>
+                            </div>
+                            <div class="relative flex justify-center text-sm">
+                                <span class="px-2 bg-amber-50 text-amber-600">Or continue with</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 mt-6">
+                            <button onclick="socialLogin('google')" class="w-full inline-flex justify-center py-2 px-4 border border-amber-200 rounded-full shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-amber-50">
+                                <i class="fab fa-google text-red-500"></i>
+                            </button>
+                            <button onclick="socialLogin('github')" class="w-full inline-flex justify-center py-2 px-4 border border-amber-200 rounded-full shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-amber-50">
+                                <i class="fab fa-github"></i>
+                            </button>
+                            <button onclick="socialLogin('linkedin')" class="w-full inline-flex justify-center py-2 px-4 border border-amber-200 rounded-full shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-amber-50">
+                                <i class="fab fa-linkedin text-blue-600"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="register-form" class="mt-6 space-y-4 hidden">
+                        <div>
+                            <label for="register-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                            <input type="text" id="register-name" class="mt-1 block w-full rounded-full border-amber-200 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-3 border">
+                        </div>
+                        <div>
+                            <label for="register-email" class="block text-sm font-medium text-gray-700">Email</label>
+                            <input type="email" id="register-email" class="mt-1 block w-full rounded-full border-amber-200 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-3 border">
+                        </div>
+                        <div>
+                            <label for="register-password" class="block text-sm font-medium text-gray-700">Password</label>
+                            <input type="password" id="register-password" class="mt-1 block w-full rounded-full border-amber-200 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-3 border">
+                        </div>
+                        <div>
+                            <label for="register-confirm-password" class="block text-sm font-medium text-gray-700">Confirm Password</label>
+                            <input type="password" id="register-confirm-password" class="mt-1 block w-full rounded-full border-amber-200 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-3 border">
+                        </div>
+                        <div class="flex items-center">
+                            <input id="terms" name="terms" type="checkbox" class="h-4 w-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500">
+                            <label for="terms" class="ml-2 block text-sm text-gray-700">
+                                I agree to the <a href="#" class="text-amber-600 hover:text-amber-500">Terms</a> and <a href="#" class="text-amber-600 hover:text-amber-500">Privacy Policy</a>
+                            </label>
+                        </div>
+                        <button onclick="register()" class="w-full btn-primary mt-4">
+                            Create Account
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Main Layout (hidden until authenticated) -->
+    <div id="app-container" class="hidden flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar w-64 flex-shrink-0 flex flex-col">
+            <div class="p-4 flex items-center justify-between border-b border-amber-200">
+                <div class="flex items-center space-x-2">
+                    <div class="circle-element w-10 h-10 bg-gradient-to-r from-amber-100 to-amber-50 border-2 border-amber-200">
+                        <i class="fas fa-shield-alt text-amber-600"></i>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">Credenza</span>
+                </div>
+                <button id="toggleSidebar" class="text-amber-600 hover:text-amber-800">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto py-4">
+                <div class="px-4 space-y-1">
+                    <button onclick="showDashboard()" class="w-full flex items-center space-x-3 px-4 py-3 rounded-full text-left hover:bg-amber-50 transition-colors">
+                        <div class="circle-element w-8 h-8 bg-amber-50">
+                            <i class="fas fa-tachometer-alt text-amber-600"></i>
+                        </div>
+                        <span class="sidebar-text">Dashboard</span>
+                    </button>
+                    <div class="mt-4 text-xs uppercase font-semibold text-amber-600 px-4 tracking-wider sidebar-text">Verification Modules</div>
+                    <button onclick="showModule('education')" class="module-btn w-full flex items-center space-x-3 px-4 py-3 rounded-full text-left hover:bg-amber-50 transition-colors">
+                        <div class="circle-element w-8 h-8 bg-amber-50">
+                            <i class="fas fa-graduation-cap module-icon text-amber-600"></i>
+                        </div>
+                        <span class="sidebar-text">Education</span>
+                    </button>
+                    <button onclick="showModule('employment')" class="module-btn w-full flex items-center space-x-3 px-4 py-3 rounded-full text-left hover:bg-amber-50 transition-colors">
+                        <div class="circle-element w-8 h-8 bg-amber-50">
+                            <i class="fas fa-briefcase module-icon text-amber-600"></i>
+                        </div>
+                        <span class="sidebar-text">Employment</span>
+                    </button>
+                    <button onclick="showModule('government')" class="module-btn w-full flex items-center space-x-3 px-4 py-3 rounded-full text-left hover:bg-amber-50 transition-colors">
+                        <div class="circle-element w-8 h-8 bg-amber-50">
+                            <i class="fas fa-id-card module-icon text-amber-600"></i>
+                        </div>
+                        <span class="sidebar-text">Government ID</span>
+                    </button>
+                    <button onclick="showModule('medical')" class="module-btn w-full flex items-center space-x-3 px-4 py-3 rounded-full text-left hover:bg-amber-50 transition-colors">
+                        <div class="circle-element w-8 h-8 bg-amber-50">
+                            <i class="fas fa-heartbeat module-icon text-amber-600"></i>
+                        </div>
+                        <span class="sidebar-text">Medical</span>
+                    </button>
+                    <button onclick="showModule('security')" class="module-btn w-full flex items-center space-x-3 px-4 py-3 rounded-full text-left hover:bg-amber-50 transition-colors">
+                        <div class="circle-element w-8 h-8 bg-amber-50">
+                            <i class="fas fa-shield-alt module-icon text-amber-600"></i>
+                        </div>
+                        <span class="sidebar-text">Security</span>
+                    </button>
+                </div>
+                <div class="mt-8 px-4">
+                    <div class="text-xs uppercase font-semibold text-amber-600 px-4 tracking-wider sidebar-text">Account</div>
+                    <button onclick="showProfile()" class="w-full flex items-center space-x-3 px-4 py-3 rounded-full text-left hover:bg-amber-50 transition-colors">
+                        <div class="circle-element w-8 h-8 bg-amber-50">
+                            <i class="fas fa-user text-amber-600"></i>
+                        </div>
+                        <span class="sidebar-text">Profile</span>
+                    </button>
+                    <button onclick="logout()" class="w-full flex items-center space-x-3 px-4 py-3 rounded-full text-left hover:bg-amber-50 transition-colors">
+                        <div class="circle-element w-8 h-8 bg-amber-50">
+                            <i class="fas fa-sign-out-alt text-amber-600"></i>
+                        </div>
+                        <span class="sidebar-text">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Navigation -->
+            <header class="bg-white shadow-sm z-10 border-b border-amber-200">
+                <div class="flex items-center justify-between px-6 py-4">
+                    <div class="flex items-center space-x-4">
+                        <div class="text-lg font-semibold" id="page-title">Dashboard</div>
+                    </div>
+                    <div class="flex items-center space-x-6">
+                        <div class="coin-badge">
+                            <i class="fas fa-coins mr-1"></i>
+                            <span id="sill-coin-balance">1,250 SILL</span>
+                        </div>
+                        <button class="relative text-amber-600 hover:text-amber-800">
+                            <div class="circle-element w-10 h-10 bg-amber-50 hover:bg-amber-100">
+                                <i class="fas fa-bell"></i>
+                                <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                            </div>
+                        </button>
+                        <div class="flex items-center space-x-3">
+                            <div class="text-right hidden md:block">
+                                <div class="font-medium" id="username-display">John Doe</div>
+                                <div class="text-xs text-amber-600">Admin</div>
+                            </div>
+                            <div class="circle-element w-10 h-10 bg-gradient-to-r from-amber-100 to-amber-50 border-2 border-amber-200">
+                                <i class="fas fa-user text-amber-600"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- Main Content Area -->
+            <main class="flex-1 overflow-y-auto p-6 bg-amber-50" id="main-content">
+                <!-- Dashboard Content -->
+                <div id="dashboard-content">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        <!-- Total Verifications Card -->
+                        <div class="card p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-sm font-medium text-gray-500">Total Verifications</h3>
+                                    <p class="mt-2 text-3xl font-bold text-gray-900">1,248</p>
+                                    <p class="mt-1 text-sm text-green-600">+12.5% from last month</p>
+                                </div>
+                                <div class="circle-element w-12 h-12 bg-green-50">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Fraud Detected Card -->
+                        <div class="card p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-sm font-medium text-gray-500">Fraud Detected</h3>
+                                    <p class="mt-2 text-3xl font-bold text-gray-900">27</p>
+                                    <p class="mt-1 text-sm text-red-600">+3.2% from last month</p>
+                                </div>
+                                <div class="circle-element w-12 h-12 bg-red-50">
+                                    <i class="fas fa-exclamation-triangle text-red-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- SILL Coins Earned Card -->
+                        <div class="card p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-sm font-medium text-gray-500">SILL Coins Earned</h3>
+                                    <p class="mt-2 text-3xl font-bold text-gray-900">1,250</p>
+                                    <p class="mt-1 text-sm text-purple-600">+320 this month</p>
+                                </div>
+                                <div class="circle-element w-12 h-12 bg-purple-50">
+                                    <i class="fas fa-coins text-purple-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Verification Accuracy Card -->
+                        <div class="card p-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-sm font-medium text-gray-500">Verification Accuracy</h3>
+                                    <p class="mt-2 text-3xl font-bold text-gray-900">98.7%</p>
+                                    <p class="mt-1 text-sm text-amber-600">AI Confidence Score</p>
+                                </div>
+                                <div class="circle-element w-12 h-12 bg-amber-50">
+                                    <i class="fas fa-brain text-amber-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <!-- Verification Trends -->
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Verification Trends</h3>
+                            <div class="chart-container">
+                                <canvas id="verificationChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Fraud Detection -->
+                        <div class="card p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Fraud Detection</h3>
+                            <div class="chart-container">
+                                <canvas id="fraudChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity -->
+                    <div class="card p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold text-gray-800">Recent Verification Activity</h3>
+                            <button class="text-sm text-amber-600 hover:text-amber-800">View All</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-amber-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-amber-600 uppercase tracking-wider">ID</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-amber-600 uppercase tracking-wider">Type</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-amber-600 uppercase tracking-wider">User</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-amber-600 uppercase tracking-wider">Date</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-amber-600 uppercase tracking-wider">Status</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-amber-600 uppercase tracking-wider">Reward</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#VC-4872</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Education</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">user@example.com</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2023-06-15</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="verification-badge verified">Verified</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">+5 SILL</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#VC-4871</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Employment</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">user2@example.com</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2023-06-15</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="verification-badge fraud">Fraud</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">+0 SILL</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#VC-4870</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Government ID</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">user3@example.com</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2023-06-14</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="verification-badge verified">Verified</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">+10 SILL</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#VC-4869</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Medical</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">user4@example.com</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2023-06-14</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="verification-badge pending">Pending</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#VC-4868</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Security</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">user5@example.com</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2023-06-13</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="verification-badge verified">Verified</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">+8 SILL</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Education module content -->
+                <div id="education-content" class="hidden">
+                    <!-- Certificate Upload & Verification Section -->
+                    <div class="card p-6 max-w-xl mx-auto mt-8">
+                        <h3 class="text-lg font-semibold text-amber-800 mb-4">Upload & Verify Certificate</h3>
+                        <form id="certificate-form" class="space-y-4">
+                            <div>
+                                <label for="certificate-file" class="block text-sm font-medium text-gray-700">Certificate File (PDF/JPG/PNG)</label>
+                                <input type="file" id="certificate-file" accept=".pdf,.jpg,.jpeg,.png" class="mt-1 block w-full rounded-full border-amber-200 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-3 border">
+                            </div>
+                            <div>
+                                <label for="certificate-name" class="block text-sm font-medium text-gray-700">Certificate Name</label>
+                                <input type="text" id="certificate-name" class="mt-1 block w-full rounded-full border-amber-200 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-3 border" required>
+                            </div>
+                            <div>
+                                <label for="certificate-issuer" class="block text-sm font-medium text-gray-700">Issuer</label>
+                                <input type="text" id="certificate-issuer" class="mt-1 block w-full rounded-full border-amber-200 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-3 border" required>
+                            </div>
+                            <div>
+                                <label for="certificate-description" class="block text-sm font-medium text-gray-700">Description</label>
+                                <textarea id="certificate-description" rows="3" class="mt-1 block w-full rounded-lg border-amber-200 shadow-sm focus:border-amber-500 focus:ring-amber-500 p-3 border"></textarea>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="certificate-agreement" name="certificate-agreement" type="checkbox" class="h-4 w-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500">
+                                <label for="certificate-agreement" class="ml-2 block text-sm text-gray-700">
+                                    I agree to pay <span class="font-semibold">5 SILL coins</span> for verification
+                                </label>
+                            </div>
+                            <button type="submit" class="w-full btn-primary mt-4">Upload & Verify</button>
+                        </form>
+                        <div id="certificate-result" class="mt-6 hidden">
+                            <div class="p-4 rounded-lg bg-amber-50 border border-amber-200">
+                                <h4 class="font-semibold text-amber-700 mb-2">Certificate Details</h4>
+                                <div id="certificate-details" class="text-sm text-gray-700"></div>
+                                <div id="verification-status" class="mt-3 font-bold"></div>
+                                <div id="verification-reward" class="mt-2 text-sm"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="employment-content" class="hidden">
+                    <!-- Employment module content -->
+                </div>
+                
+                <!-- Profile Content -->
+                <div id="profile-content" class="hidden max-w-3xl mx-auto">
+                    <div class="card p-6">
+                        <h3 class="text-xl font-semibold text-amber-800 mb-6">User Profile</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div class="md:col-span-2">
+                                <div class="flex items-center space-x-4 mb-6">
+                                    <div class="circle-element w-20 h-20 bg-gradient-to-r from-amber-100 to-amber-50 border-2 border-amber-200">
+                                        <i class="fas fa-user text-3xl text-amber-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-lg font-semibold" id="profile-name">John Doe</h4>
+                                        <p class="text-sm text-gray-500" id="profile-email">john.doe@example.com</p>
+                                        <p class="text-xs text-amber-600 mt-1">Member since June 2022</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Wallet Address</label>
+                                        <div class="mt-1 flex rounded-md shadow-sm">
+                                            <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-amber-200 bg-amber-50 text-gray-500 text-sm">
+                                                <i class="fas fa-wallet mr-1"></i> 0x
+                                            </span>
+                                            <input type="text" class="focus:ring-amber-500 focus:border-amber-500 flex-1 block w-full rounded-none rounded-r-md border-amber-200 text-sm" value="1a2b3c4d5e6f7g8h9i0j" readonly>
+                                            <button class="ml-2 inline-flex items-center px-3 py-2 border border-amber-200 text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-amber-50 focus:outline-none">
+                                                <i class="fas fa-copy mr-1"></i> Copy
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">SILL Coin Balance</label>
+                                        <div class="mt-1 flex items-center">
+                                            <span class="text-2xl font-bold">1,250</span>
+                                            <span class="ml-2 coin-badge">SILL</span>
+                                            <button class="ml-auto btn-primary px-4 py-2 text-sm">Buy More</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="text-sm font-medium text-gray-700 mb-3">Verification Stats</h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Documents Verified</span>
+                                            <span>24</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-green-500 h-2 rounded-full" style="width: 85%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Fraud Detected</span>
+                                            <span>3</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-red-500 h-2 rounded-full" style="width: 12%"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-sm mb-1">
+                                            <span>Rewards Earned</span>
+                                            <span>1,250 SILL</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-purple-500 h-2 rounded-full" style="width: 62%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-6">
+                                    <h4 class="text-sm font-medium text-gray-700 mb-3">Security</h4>
+                                    <div class="space-y-3">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <i class="fas fa-envelope text-gray-500 mr-2"></i>
+                                                <span class="text-sm">Email Verified</span>
+                                            </div>
+                                            <span class="text-green-500 text-sm">Verified</span>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <i class="fas fa-mobile-alt text-gray-500 mr-2"></i>
+                                                <span class="text-sm">2FA Enabled</span>
+                                            </div>
+                                            <span class="text-red-500 text-sm">Not Active</span>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <i class="fas fa-shield-alt text-gray-500 mr-2"></i>
+                                                <span class="text-sm">Last Login</span>
+                                            </div>
+                                            <span class="text-gray-500 text-sm">2 hours ago</span>
+                                        </div>
+                                    </div>
+                                    <button class="w-full mt-4 btn-primary text-sm py-2">Security Settings</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-amber-200 pt-6">
+                            <h4 class="text-lg font-semibold text-amber-800 mb-4">Recent Verification Activity</h4>
+                            <div class="space-y-4">
+                                <div class="flex items-start">
+                                    <div class="circle-element w-10 h-10 bg-green-50 mr-3">
+                                        <i class="fas fa-check text-green-500"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex justify-between">
+                                            <span class="font-medium">Education Certificate</span>
+                                            <span class="text-sm text-gray-500">2 days ago</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600">Stanford University - Computer Science</p>
+                                        <div class="flex justify-between mt-1">
+                                            <span class="text-xs text-green-600">Verified</span>
+                                            <span class="text-xs text-purple-600">+5 SILL</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <div class="circle-element w-10 h-10 bg-red-50 mr-3">
+                                        <i class="fas fa-times text-red-500"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex justify-between">
+                                            <span class="font-medium">Employment History</span>
+                                            <span class="text-sm text-gray-500">1 week ago</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600">Google - Senior Developer</p>
+                                        <div class="flex justify-between mt-1">
+                                            <span class="text-xs text-red-600">Fraud Detected</span>
+                                            <span class="text-xs text-gray-600">+0 SILL</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <div class="circle-element w-10 h-10 bg-amber-50 mr-3">
+                                        <i class="fas fa-spinner text-amber-500"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex justify-between">
+                                            <span class="font-medium">Medical Records</span>
+                                            <span class="text-sm text-gray-500">1 week ago</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600">Mount Sinai Hospital</p>
+                                        <div class="flex justify-between mt-1">
+                                            <span class="text-xs text-amber-600">Pending</span>
+                                            <span class="text-xs text-gray-600">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="w-full mt-6 border border-amber-200 text-amber-600 rounded-full py-2 text-sm font-medium hover:bg-amber-50 transition-colors">
+                                View All Activity
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script>
+        // Authentication state
+        let authenticated = false;
+        // DOM Elements
+        const authModal = document.getElementById('auth-modal');
+        const appContainer = document.getElementById('app-container');
+        const loginTab = document.getElementById('login-tab');
+        const registerTab = document.getElementById('register-tab');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const closeAuthModal = document.getElementById('close-auth-modal');
+        
+        // Initialize charts
+        let verificationChart, fraudChart;
+        
+        // Check authentication on load
+        document.addEventListener('DOMContentLoaded', function() {
+            showAuthModal();
+            loginTab.addEventListener('click', function() {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+            });
+            registerTab.addEventListener('click', function() {
+                registerTab.classList.add('active');
+                loginTab.classList.remove('active');
+                registerForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            });
+            closeAuthModal.addEventListener('click', hideAuthModal);
+            
+            // Certificate upload form handler
+            const certForm = document.getElementById('certificate-form');
+            if (certForm) {
+                certForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const fileInput = document.getElementById('certificate-file');
+                    const nameInput = document.getElementById('certificate-name');
+                    const issuerInput = document.getElementById('certificate-issuer');
+                    const descInput = document.getElementById('certificate-description');
+                    const resultDiv = document.getElementById('certificate-result');
+                    const detailsDiv = document.getElementById('certificate-details');
+                    const statusDiv = document.getElementById('verification-status');
+                    const rewardDiv = document.getElementById('verification-reward');
+                    
+                    if (!fileInput.files.length) {
+                        alert('Please select a certificate file.');
+                        return;
+                    }
+                    
+                    const file = fileInput.files[0];
+                    const reward = Math.floor(Math.random() * 5) + 5; // Random reward between 5-10 SILL
+                    
+                    detailsDiv.innerHTML = `<strong>Name:</strong> ${nameInput.value}<br>
+                        <strong>Issuer:</strong> ${issuerInput.value}<br>
+                        <strong>Description:</strong> ${descInput.value}<br>
+                        <strong>File:</strong> ${file.name} (${Math.round(file.size/1024)} KB)`;
+                    
+                    statusDiv.innerHTML = '<span class="text-green-600">✔ Certificate Verified</span>';
+                    rewardDiv.innerHTML = <span class="text-purple-600">+${reward} SILL coins added to your account</span>;
+                    
+                    // Update SILL coin balance
+                    updateSillCoins(reward);
+                    
+                    resultDiv.classList.remove('hidden');
+                });
+            }
+            
+            // Initialize charts when dashboard is shown
+            initCharts();
+        });
+        
+        // Auth functions
+        function showAuthModal() {
+            authModal.classList.remove('hidden');
+        }
+        function hideAuthModal() {
+            authModal.classList.add('hidden');
+        }
+        function login() {
+            authenticated = true;
+            hideAuthModal();
+            appContainer.classList.remove('hidden');
+            updateDashboardData();
+        }
+        function register() {
+            authenticated = true;
+            hideAuthModal();
+            appContainer.classList.remove('hidden');
+            updateDashboardData();
+        }
+        function socialLogin(provider) {
+            console.log(Logging in with ${provider});
+            authenticated = true;
+            hideAuthModal();
+            appContainer.classList.remove('hidden');
+            updateDashboardData();
+        }
+        function logout() {
+            authenticated = false;
+            appContainer.classList.add('hidden');
+            showAuthModal();
+        }
+        
+        // Navigation functions
+        function showDashboard() {
+            document.getElementById('page-title').textContent = 'Dashboard';
+            document.getElementById('dashboard-content').classList.remove('hidden');
+            document.getElementById('education-content').classList.add('hidden');
+            document.getElementById('employment-content').classList.add('hidden');
+            document.getElementById('profile-content').classList.add('hidden');
+            updateDashboardData();
+        }
+        function showModule(module) {
+            document.getElementById('page-title').textContent = module.charAt(0).toUpperCase() + module.slice(1);
+            document.getElementById('dashboard-content').classList.add('hidden');
+            document.getElementById(${module}-content).classList.remove('hidden');
+            document.getElementById('profile-content').classList.add('hidden');
+            document.querySelectorAll('.module-icon').forEach(icon => {
+                icon.classList.remove('active', 'text-amber-800');
+            });
+            const activeIcon = document.querySelector(.module-btn[onclick="showModule('${module}')"] .module-icon);
+            if (activeIcon) activeIcon.classList.add('active', 'text-amber-800');
+        }
+        function showProfile() {
+            document.getElementById('page-title').textContent = 'Profile';
+            document.getElementById('dashboard-content').classList.add('hidden');
+            document.getElementById('education-content').classList.add('hidden');
+            document.getElementById('employment-content').classList.add('hidden');
+            document.getElementById('profile-content').classList.remove('hidden');
+        }
+        
+        // Dashboard data functions
+        function updateDashboardData() {
+            // This would be replaced with actual API calls in a real application
+            updateSillCoins(0); // Initialize with current balance
+        }
+        
+        function updateSillCoins(additionalCoins = 0) {
+            const balanceElement = document.getElementById('sill-coin-balance');
+            let currentBalance = parseInt(balanceElement.textContent.replace(/,/g, '') || 0);
+            currentBalance += additionalCoins;
+            balanceElement.textContent = currentBalance.toLocaleString();
+        }
+        
+        // Chart initialization
+        function initCharts() {
+            const verificationCtx = document.getElementById('verificationChart').getContext('2d');
+            verificationChart = new Chart(verificationCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Verifications',
+                        data: [120, 190, 170, 220, 260, 300],
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }, {
+                        label: 'Fraud Cases',
+                        data: [5, 8, 6, 9, 7, 10],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            const fraudCtx = document.getElementById('fraudChart').getContext('2d');
+            fraudChart = new Chart(fraudCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Education', 'Employment', 'Government ID', 'Medical', 'Security'],
+                    datasets: [{
+                        data: [12, 19, 3, 5, 2],
+                        backgroundColor: [
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(99, 102, 241, 0.8)',
+                            'rgba(236, 72, 153, 0.8)',
+                            'rgba(239, 68, 68, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(99, 102, 241, 1)',
+                            'rgba(236, 72, 153, 1)',
+                            'rgba(239, 68, 68, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        labels: {
+                                boxWidth: 12,
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return ${label}: ${value} (${percentage}%);
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+        
+        // Start with dashboard
+        showDashboard();
+    </script>
+</body>
+</html>
